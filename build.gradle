@@ -5,11 +5,36 @@ plugins {
 }
 
 group = 'com.example'
-version = '1.0-SNAPSHOT'
+version = '1.0' // noted: Nexus repository repo2 is configured as a RELEASE repository. RELEASE repos reject SNAPSHOT versions.
+                // therefore, the version should be 1.0 not 1.0-snapshot
 
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+apply plugin: 'maven-publish'
+
+publishing {
+    publications {
+        create("maven", MavenPublication) {
+            artifact("build/libs/java-app-$version"+".jar"){
+                extension 'jar'
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name 'nexus'
+            url "http://143.198.47.136:8081/repository/repo2/"
+            allowInsecureProtocol = true
+            credentials {
+                username project.repoUser
+                password project.repoPassword
+            }
+        }
     }
 }
 
